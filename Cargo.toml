@@ -1,6 +1,6 @@
 [package]
 name = "dfnet"
-version = "0.1.9"
+version = "0.1.10"
 edition = "2021"
 authors = ["tylerstyle <tylerstyle@users.noreply.github.com>"]
 description = "Linux network triage, MAC management, read-only shares, verified stream reception and Wi-Fi AP TUI"
@@ -20,5 +20,5 @@ clap = { version = "4.6", features = ["derive", "cargo"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 anyhow = "1.0"
-sha2 = "0.10.9"
+sha2 = "0.11"
 libc = "0.2"

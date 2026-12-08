@@ -288,7 +288,7 @@ pub fn receive(options: Options<'_>) -> Result<()> {
         output.sync_all().context("Cannot flush image to storage")?;
         Ok(())
     })();
-    let received_hash = format!("{:x}", hash.finalize());
+    let received_hash: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     let result = result.and_then(|()| {
         if let Some(ask) = ask_hash.as_mut() {
             println!(
@@ -347,7 +347,10 @@ pub fn receive(options: Options<'_>) -> Result<()> {
             .detail("output", options.output.to_string_lossy().to_string())
             .detail(
                 "manifest_sha256",
-                format!("{:x}", Sha256::digest(&manifest_bytes)),
+                Sha256::digest(&manifest_bytes)
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>(),
             ),
     );
     eprintln!();
@@ -383,7 +386,10 @@ mod tests {
         assert_eq!(output, b"abc");
         assert_eq!(bytes, 3);
         assert_eq!(
-            format!("{:x}", hash.finalize()),
+            hash.finalize()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
     }

@@ -826,7 +826,10 @@ fn reception_and_manifest_anchor_each_other_in_the_audit_log() {
     let manifest_bytes = fs::read(fixture.0.join("image.raw.json")).unwrap();
     assert_eq!(
         records[1]["details"]["manifest_sha256"],
-        format!("{:x}", sha2::Sha256::digest(&manifest_bytes))
+        sha2::Sha256::digest(&manifest_bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
     );
 }
 

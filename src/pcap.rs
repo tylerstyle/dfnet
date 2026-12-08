@@ -195,7 +195,10 @@ fn sha256_file(path: &Path) -> Result<(u64, String)> {
         h.update(&buf[..n]);
         n_total += n as u64;
     }
-    Ok((n_total, format!("{:x}", h.finalize())))
+    Ok((
+        n_total,
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect(),
+    ))
 }
 
 struct Changes {
@@ -679,5 +682,45 @@ mod tests {
         assert_eq!(f["generic-receive-offload"], "on");
         assert_eq!(f["large-receive-offload"], "off");
         assert!(!f.contains_key("Features for eth1"));
+    }
+
+    #[test]
+    fn sha256_file_matches_known_vectors() {
+        let dir = std::env::temp_dir().join(format!(
+            "dfnet-pcap-sha256-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sample.bin");
+
+        let cases: &[(&[u8], &str)] = &[
+            (
+                b"",
+                "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            ),
+            (
+                b"abc",
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            ),
+        ];
+        for (data, expected) in cases {
+            std::fs::write(&path, data).unwrap();
+            let (len, digest) = sha256_file(&path).unwrap();
+            assert_eq!(len, data.len() as u64);
+            assert_eq!(digest, *expected);
+        }
+
+        // Cross the 1 MiB read buffer boundary (2 iterations).
+        let big = vec![0u8; (1 << 20) + 1];
+        std::fs::write(&path, &big).unwrap();
+        let (len, digest) = sha256_file(&path).unwrap();
+        assert_eq!(len, big.len() as u64);
+        assert_eq!(
+            digest,
+            "2cb74edba754a81d121c9db6833704a8e7d417e5b13d1a19f4a52f007d644264"
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
